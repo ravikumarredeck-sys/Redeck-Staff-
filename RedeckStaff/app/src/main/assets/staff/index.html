@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Redeck Staff</title>
+<style>
+:root{--ink:#14303a;--mut:#5b7480;--pri:#0b7a84;--pri2:#0a5f67;--line:#d5e2e6;--bg:#eef4f6;--ok:#17834a;--okbg:#e2f5ea;--bad:#b42318;--badbg:#fde7e4;--warn:#8a5a00;--warnbg:#fff3d6;--wait:#4d4aa8;--waitbg:#e9e8fb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:17px/1.45 "Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+.hrow{display:flex;align-items:center;gap:10px}
+.hrow h1{font-size:19px;margin:0;flex:1;line-height:1.2}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;border:0;cursor:pointer;background:#fff;color:var(--ink);min-height:36px}
+.chip.on{background:var(--pri);color:#fff;border:2px solid #fff}
+.sub{font-size:14px;opacity:.95;margin-top:2px}
+main{padding:12px;max-width:720px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;padding:10px 2px 8px;font:inherit;font-size:13px;color:var(--mut);cursor:pointer;min-height:64px}
+nav button .ic{display:block;font-size:22px;line-height:1.1}
+nav button.on{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(--pri)}
+nav .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;margin-left:2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card h2{font-size:18px;margin:0 0 4px;line-height:1.25}
+.muted{color:var(--mut);font-size:14px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;margin:2px 4px 2px 0}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-bad{background:var(--badbg);color:var(--bad)}.t-warn{background:var(--warnbg);color:var(--warn)}.t-wait{background:var(--waitbg);color:var(--wait)}.t-off{background:#eceff1;color:var(--mut)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .who{flex:1;min-width:0}
+.row .who b{display:block;font-size:17px}
+.stbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sb{border:2px solid var(--line);background:#fff;border-radius:12px;min-width:56px;min-height:48px;padding:6px 8px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--ink)}
+.sb.p{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.sb.a{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.sb.l{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.sb.o{background:#eceff1;border-color:#b0bec5;color:var(--mut)}
+.sb.sel{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pri)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px 16px;font:inherit;font-size:18px;font-weight:700;background:var(--pri);color:#fff;cursor:pointer;min-height:54px;margin-top:10px;text-align:center;text-decoration:none}
+.btn.s{background:#fff;color:var(--pri);border:2px solid var(--pri)}
+.btn.d{background:var(--bad)}
+.btn:disabled{opacity:.5}
+label{display:block;font-size:15px;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:50px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:9;padding:14px 16px;border-radius:14px;color:#fff;font-size:16px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);display:none}
+.msg.ok{background:var(--ok)}.msg.bad{background:var(--bad)}.msg.info{background:var(--pri2)}
+.empty{text-align:center;color:var(--mut);padding:28px 10px}
+.empty b{display:block;font-size:19px;color:var(--ink);margin-bottom:6px}
+.banner{border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.banner.off{background:var(--warnbg);color:var(--warn)}
+.banner.err{background:var(--badbg);color:var(--bad)}
+.banner.info{background:var(--waitbg);color:var(--wait)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.choice{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font:inherit;font-size:16px;min-height:50px;cursor:pointer}
+.choice.on{border-color:var(--pri);background:#e3f4f5;color:var(--pri2);font-weight:700}
+.check{display:flex;align-items:center;gap:10px;font-size:17px;margin:8px 0;min-height:44px}
+.check input{width:24px;height:24px;min-height:0;padding:0}
+.thumb{display:inline-block;width:64px;height:64px;border-radius:10px;background:#dfe8eb;margin:4px;vertical-align:middle;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.kv{font-size:15px;color:var(--mut);margin:4px 0}
+.kv b{color:var(--ink)}
+a.nav{color:var(--pri);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1 id="ttl">Redeck Staff</h1>
+    <button class="chip" id="conn" data-act="sync" aria-live="polite">● …</button>
+  </div>
+  <div class="sub" id="sub"></div>
+</header>
+<main id="main"><div class="empty">Loading…</div></main>
+<nav id="tabs">
+  <button data-tab="today"><span class="ic">📋</span>Today</button>
+  <button data-tab="issue"><span class="ic">🛠</span>Issue</button>
+  <button data-tab="land"><span class="ic">🌿</span>Landscape</button>
+  <button data-tab="alerts"><span class="ic">🔔</span>Alerts</button>
+  <button data-tab="settings"><span class="ic">⚙</span>Settings</button>
+</nav>
+<div class="msg" id="msg" role="status"></div>
+<script>
+(function(){
+'use strict';
+/* ---------- state and storage ---------- */
+var KEY={srv:'rd_server',tok:'rd_token',user:'rd_user',queue:'rd_queue',today:'rd_today',alerts:'rd_alerts',last:'rd_last'};
+var S={server:'',token:'',user:'',queue:[],today:null,todayAt:'',alerts:[],online:navigator.onLine!==false,syncing:false,lastSync:'',tab:'today',err:'',busy:false,issue:{site:'',cat:'Pool / water quality',prio:'Medium',files:[]},loginErr:''};
+var CATS=['Pool / water quality','Pump / filter / equipment','Chemicals / dosing','Electrical','Client request','Safety','Other'];
+var PRIO=['Low','Medium','High','Urgent'];
+var STAT=[{v:'Present',l:'Present',c:'p'},{v:'Absent',l:'Absent',c:'a'},{v:'On leave',l:'Leave',c:'l'},{v:'Weekly off',l:'Off',c:'o'}];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function lsGet(k,d){try{var v=localStorage.getItem(k);if(v==null)return d;try{return JSON.parse(v)}catch(e){return v}}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function uid(){return 'op'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function todayIso(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function p2(n){return (n<10?'0':'')+n}
+function hhmm(d){d=d||new Date();return p2(d.getHours())+':'+p2(d.getMinutes())}
+function fmtDay(iso){if(!iso)return'';var x=new Date(iso+'T00:00');return x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
+function fmtTime(iso){if(!iso)return'never';var x=new Date(iso);return x.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+hhmm(x)}
+function base(){return (S.server||'').replace(/\/+$/,'')}
+function normServer(v){v=String(v||'').trim().replace(/\/+$/,'');if(!v)return'';if(!/^https?:\/\//i.test(v))v='http://'+v;if(!/:\d+$/.test(v.replace(/^https?:\/\//i,'')))v+=':47615';return v}
+function say(t,kind,ms){var m=$('msg');m.textContent=t;m.className='msg '+(kind||'info');m.style.display='block';clearTimeout(say.t);say.t=setTimeout(function(){m.style.display='none'},ms||2600)}
+
+/* ---------- photos and voice notes wait in IndexedDB until the office is reachable ---------- */
+var IDB={db:null,open:function(){return new Promise(function(res,rej){if(!window.indexedDB)return rej(new Error('This phone cannot keep photos while offline.'));var r=indexedDB.open('redeck-staff',1);r.onupgradeneeded=function(){r.result.createObjectStore('files')};r.onsuccess=function(){IDB.db=r.result;res()};r.onerror=function(){rej(new Error('This phone cannot keep photos while offline.'))}})},
+ put:function(k,v){return new Promise(function(res,rej){var t=IDB.db.transaction('files','readwrite');t.objectStore('files').put(v,k);t.oncomplete=res;t.onerror=function(){rej(t.error)}})},
+ get:function(k){return new Promise(function(res,rej){var q=IDB.db.transaction('files').objectStore('files').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})},
+ del:function(k){return new Promise(function(res){if(!IDB.db)return res();var t=IDB.db.transaction('files','readwrite');t.objectStore('files').delete(k);t.oncomplete=function(){res()};t.onerror=function(){res()}})}};
+
+/* ---------- network ---------- */
+function AuthErr(){this.message='Your sign-in has ended. Please sign in again.'}
+function ApiErr(m){this.message=m}
+function isNet(e){return e instanceof TypeError||(e&&/Failed to fetch|NetworkError|Load failed/.test(e.message||''))}
+function api(path,o){o=o||{};var h={'X-Redeck':'1'};if(S.token)h['X-Session']=S.token;var body=o.body;
+ if(o.json!==undefined){h['Content-Type']='application/json';body=JSON.stringify(o.json)}
+ else if(o.raw){h['Content-Type']=o.type||'application/octet-stream'}
+ var init={method:o.method||(body!==undefined?'POST':'GET'),headers:h};if(body!==undefined)init.body=body;
+ return fetch(base()+path,init).then(function(r){
+   if(r.status===401){if(o.keepSession!==true)signOut(true);throw new AuthErr()}
+   return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new ApiErr(j.error||('The office computer answered with code '+r.status));return j})})}
+
+/* ---------- the entry queue (what is typed on the phone, waiting to be sent) ---------- */
+function saveQueue(){lsSet(KEY.queue,S.queue)}
+function enqueue(type,payload,files){var op={id:uid(),type:type,payload:payload,files:files||[],made:new Date().toISOString(),tries:0,error:''};S.queue.push(op);saveQueue();if(S.online&&S.token)syncSoon();return op}
+function pendingCount(){return S.queue.length}
+function effective(){var att={},ls={};
+ S.queue.forEach(function(op){var p=op.payload;
+  if(op.type==='att'){(p.entries||[]).forEach(function(e){att[p.amc+'|'+e.empId]={status:e.status,ot:e.ot,wait:true}})}
+  if(op.type==='ls'){var k=p.amc+'|'+p.date;var r=ls[k]=ls[k]||{};r.wait=true;
+    if(p.action==='in')r.tin=p.at;if(p.action==='out')r.tout=p.at;if(p.action==='sig')r.sig=true;
+    if(p.action==='save'){r.remarks=p.remarks;r.irr=p.irr;r.flt=p.flt;r.leak=p.leak}}
+  if(op.type==='issue'){} });
+ return{att:att,ls:ls}}
+function serverAtt(amc,emp){var t=S.today;if(!t)return null;var f=(t.attendance||[]).filter(function(x){return x.empId===emp&&(String(x.amc)===String(amc))})[0];return f||null}
+function statusFor(amc,emp){var e=effective().att[amc+'|'+emp];if(e)return{status:e.status,ot:e.ot,wait:true};var s=serverAtt(amc,emp);return s?{status:s.status,ot:s.ot,wait:false}:null}
+
+/* ---------- sync ---------- */
+function setOnline(v){var was=S.online;S.online=v;if(v!==was)render()}
+function syncSoon(){clearTimeout(syncSoon.t);syncSoon.t=setTimeout(syncNow,400)}
+function syncNow(){
+ if(!S.token){S.err='Sign in to send your entries.';render();return Promise.resolve()}
+ if(S.syncing)return Promise.resolve();
+ if(navigator.onLine===false){setOnline(false);return Promise.resolve()}
+ S.syncing=true;render();
+ var files=[];S.queue.forEach(function(op){op.files.forEach(function(f){files.push(f)})});
+ var chain=Promise.resolve();
+ files.forEach(function(f){if(f.url)return;chain=chain.then(function(){return IDB.get(f.fid).then(function(blob){
+   if(!blob)throw new ApiErr('A photo or voice note was lost on this phone. Please add it again.');
+   return api('/api/upload?m=issues&n='+encodeURIComponent(f.name),{raw:true,body:blob,type:blob.type})}).then(function(j){f.url=j.url;saveQueue()})})});
+ return chain.then(function(){
+   if(!S.queue.length)return null;
+   var ops=S.queue.map(function(op){var o={id:op.id,type:op.type};for(var k in op.payload)o[k]=op.payload[k];
+     if(op.type==='issue'){o.photos=op.files.filter(function(f){return f.kind==='photo'}).map(function(f){return f.url});o.voice=op.files.filter(function(f){return f.kind==='voice'}).map(function(f){return f.url})}
+     return o});
+   return api('/api/sync',{json:{ops:ops}}).then(function(j){
+     var res={};(j.results||[]).forEach(function(r){res[r.id]=r});
+     var keep=[],done=[];
+     S.queue.forEach(function(op){var r=res[op.id];
+       if(r&&r.ok){done.push(op)}
+       else{op.tries=(op.tries||0)+1;op.error=r?r.error:'Not received by the office yet – will try again';keep.push(op)}});
+     done.forEach(function(op){op.files.forEach(function(f){IDB.del(f.fid)})});
+     S.queue=keep;saveQueue();
+     return done.length});
+ }).then(function(sent){
+   return loadToday().then(function(){return loadAlerts()}).then(function(){S.lastSync=new Date().toISOString();lsSet(KEY.last,S.lastSync);setOnline(true);S.err='';
+     if(sent)say(sent+' saved entr'+(sent===1?'y':'ies')+' sent to the office','ok');})
+ }).catch(function(e){
+   if(e instanceof AuthErr){S.err=e.message}
+   else if(isNet(e)){setOnline(false)}
+   else{S.err=e.message||'Could not send. Try again.'}
+ }).then(function(){S.syncing=false;render()})}
+function loadToday(){return api('/api/staff/today').then(function(j){S.today=j;S.todayAt=new Date().toISOString();lsSet(KEY.today,{j:j,at:S.todayAt})})}
+function loadAlerts(){return api('/api/notify?after=0&wait=0').then(function(j){var items=(j.items||[]).slice(-60).reverse();S.alerts=items;lsSet(KEY.alerts,items)}).catch(function(e){if(isNet(e))throw e})}
+
+/* ---------- sign in / out ---------- */
+function signIn(email,pw){S.loginErr='';S.busy=true;render();
+ return fetch(base()+'/api/login',{method:'POST',headers:{'X-Redeck':'1','Content-Type':'application/json'},body:JSON.stringify({email:email,password:pw})})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+    if(!r.ok){S.loginErr=j.error||'Could not sign in. Check the email and password.';return}
+    S.token=j.token||'';S.user=email;lsSet(KEY.tok,S.token);localStorage.setItem(KEY.user,email);
+    if(window.RedeckBridge&&RedeckBridge.saveSession)try{RedeckBridge.saveSession(S.server,S.token)}catch(e){}
+    say('Signed in','ok');return syncNow()})})
+  .catch(function(e){S.loginErr=isNet(e)?'The office computer cannot be reached. Connect to the office Wi-Fi, or check the server address.':(e.message||'Sign in failed.')})
+  .then(function(){S.busy=false;render()})}
+function signOut(silent){S.token='';S.today=null;lsSet(KEY.tok,'');lsSet(KEY.today,null);
+ if(window.RedeckBridge&&RedeckBridge.clearSession)try{RedeckBridge.clearSession()}catch(e){}
+ if(silent)S.err='Your sign-in has ended. Please sign in again.';render()}
+
+/* ---------- actions from the screens ---------- */
+function setStatus(amc,emp,status){
+ if(!S.today)return;
+ var q=null;S.queue.forEach(function(op){if(op.type==='att'&&op.payload.amc===String(amc)&&op.payload.date===todayIso())q=op});
+ var roster=(S.today.roster||[]);
+ var entries=q?q.payload.entries.slice():[];
+ var found=false;entries.forEach(function(e){if(e.empId===emp){e.status=status;found=true}});
+ if(!found)entries.push({empId:emp,status:status,ot:0});
+ if(q){q.payload.entries=entries;q.made=new Date().toISOString();saveQueue()}
+ else enqueue('att',{date:todayIso(),amc:String(amc),entries:entries});
+ render();syncSoon()}
+function setOt(amc,emp,val){var q=null;S.queue.forEach(function(op){if(op.type==='att'&&op.payload.amc===String(amc)&&op.payload.date===todayIso())q=op});
+ var h=parseFloat(String(val).replace(',','.'));if(isNaN(h)||h<0)h=0;
+ var cur=statusFor(amc,emp);var status=cur?cur.status:'Present';
+ if(q){q.payload.entries.forEach(function(e){if(e.empId===emp)e.ot=h});saveQueue()}
+ else enqueue('att',{date:todayIso(),amc:String(amc),entries:[{empId:emp,status:status,ot:h}]});
+ say('Overtime saved','ok',1500);render()}
+function markAll(amc){(S.today.roster||[]).forEach(function(p){setStatus(amc,p.id,'Present')})}
+function logLand(amc,action){
+ var g=function(id){var el=$(id);return el?el.checked||el.value:''};
+ var payload={date:todayIso(),amc:String(amc),action:action,at:hhmm(),remarks:'',irr:false,flt:false,leak:false};
+ if(action==='save'){var r=$('rm'+amc);payload.remarks=r?r.value.trim():'';payload.irr=!!($('irr'+amc)&&$('irr'+amc).checked);payload.flt=!!($('flt'+amc)&&$('flt'+amc).checked);payload.leak=!!($('lk'+amc)&&$('lk'+amc).checked)}
+ var msgs={'in':'Start time recorded','out':'Finish time recorded','sig':'Client signature recorded','save':'Remarks and checks saved'};
+ enqueue('ls',payload);say(msgs[action]+(S.online?'':' – will send when online'),'ok');render()}
+function addFiles(list,kind,store){
+ var arr=Array.prototype.slice.call(list||[]);if(!arr.length)return;
+ var chain=Promise.resolve();
+ arr.forEach(function(f){
+   chain=chain.then(function(){
+     var fid='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+     return compressImage(f,kind).then(function(blob){
+       return IDB.put(fid,blob).then(function(){
+         var ext=blob.type==='image/jpeg'?'jpg':((blob.type||'').split('/')[1]||'bin');
+         store.push({fid:fid,name:(kind==='voice'?'voice-note':'photo')+'-'+Date.now()+'.'+ext,kind:kind,url:null,type:blob.type});
+       });
+     }).catch(function(e){say((e&&e.message)||'Could not keep that file on this phone',"bad",4000)});
+   });
+ });
+ chain.then(render);
+}
+function compressImage(f,kind){
+ if(kind==='voice'||!/^image\//.test(f.type||''))return Promise.resolve(f.slice?f.slice(0,f.size,f.type):f);
+ return new Promise(function(res){var img=new Image(),url=URL.createObjectURL(f);img.onload=function(){var max=1280,w=img.width,h=img.height,s=Math.min(1,max/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(function(b){URL.revokeObjectURL(url);res(b||f)},'image/jpeg',0.78)};img.onerror=function(){URL.revokeObjectURL(url);res(f)};img.src=url})}
+function submitIssue(){
+ var I=S.issue;var desc=($('idesc')||{value:''}).value.trim();var site=($('isite')||{value:''}).value;
+ if(!site){say('Choose the site first','bad');return}
+ if(!desc){say('Describe the issue in a few words','bad');return}
+ var cat=($('icat')||{value:CATS[0]}).value;
+ var files=I.files.slice();
+ I.files=[];enqueue('issue',{date:todayIso(),amc:String(site),category:cat,priority:I.prio,desc:desc},files);
+ say(S.online?'Issue sent to the office':'Issue saved on this phone – it will be sent when online','ok',3500);
+ render()}
+
+/* ---------- screens ---------- */
+function connChip(){
+ var n=pendingCount();
+ if(S.syncing)return'<button class="chip" data-act="sync">⟳ Sending…</button>';
+ if(!S.online)return'<button class="chip" data-act="sync">● Offline'+(n?' · '+n+' waiting':'')+'</button>';
+ if(n)return'<button class="chip" data-act="sync">● '+n+' to send</button>';
+ return'<button class="chip" data-act="sync">● Online</button>'}
+function banner(){
+ var out='';
+ if(!S.online)out+='<div class="banner off"><b>No connection to the office.</b> Everything you enter is saved on this phone. It will be sent automatically when you are back online.</div>';
+ if(S.err)out+='<div class="banner err">'+esc(S.err)+'</div>';
+ if(S.today&&S.todayAt&&!S.online)out+='<div class="banner info">Showing the data from '+esc(fmtTime(S.todayAt))+'.</div>';
+ return out}
+function viewLogin(){
+ return'<div class="card"><h2>Sign in</h2><p class="muted">Use the email and password your office gave you. You can enter them offline – they will be checked when the phone reaches the office.</p>'+
+ '<label for="lserv">Office computer address</label><input id="lserv" value="'+esc(S.server)+'" placeholder="for example 192.168.0.47:47615" autocapitalize="off" autocomplete="off">'+
+ '<label for="lmail">Email</label><input id="lmail" type="email" value="'+esc(localStorage.getItem(KEY.user)||'')+'" autocapitalize="off" autocomplete="username">'+
+ '<label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password">'+
+ (S.loginErr?'<div class="banner err" style="margin-top:12px">'+esc(S.loginErr)+'</div>':'')+
+ '<button class="btn" data-act="login"'+(S.busy?' disabled':'')+'>'+(S.busy?'Signing in…':'Sign in')+'</button></div>'}
+function viewToday(){
+ var t=S.today;
+ if(!t)return'<div class="empty"><b>No data yet</b>Connect to the office once to download your sites and team. After that the app works offline.</div>';
+ var sites=(t.sites||[]).slice().sort(function(a,b){return (b.today?1:0)-(a.today?1:0)});
+ var h='<div class="kv">'+esc(fmtDay(t.date))+' · <b>'+esc(t.team||'')+'</b></div>';
+ if(!sites.length)h+='<div class="empty"><b>No sites for your team</b>Ask the office to add sites to your team.</div>';
+ sites.forEach(function(s){
+   var land=/Landscape/i.test(s.service||'');
+   h+='<div class="card"><h2>'+esc(s.client||'')+(s.unit?' – '+esc(s.unit):'')+'</h2><div class="kv">'+esc(s.area||'')+(s.service?' · '+esc(s.service):'')+'</div>';
+   h+='<div class="tag '+(s.today?'t-ok':'t-off')+'">'+(s.today?'Visit today':'Not scheduled today')+'</div>';
+   if(s.map)h+='<a class="nav" href="'+esc(s.map)+'" target="_blank" rel="noopener">📍 Open in maps</a>';
+   if(s.today&&!land){
+     var roster=t.roster||[];
+     var waiting=S.queue.some(function(op){return op.type==='att'&&op.payload.amc===String(s.amc)});
+     h+='<div class="kv" style="margin-top:8px">Mark each person for this site. Tap a button to change it.</div>';
+     if(!roster.length)h+='<div class="muted">No people in your team yet.</div>';
+     roster.forEach(function(p){
+       var st=statusFor(s.amc,p.id);
+       h+='<div class="row"><div class="who"><b>'+esc(p.name)+'</b><span class="muted">'+esc(p.desig||'')+'</span></div><div class="stbtns">';
+       STAT.forEach(function(o){var on=st&&st.status===o.v;h+='<button class="sb '+(on?o.c+' sel':'')+'" data-act="st" data-amc="'+esc(s.amc)+'" data-emp="'+esc(p.id)+'" data-st="'+esc(o.v)+'" aria-pressed="'+(on?'true':'false')+'">'+o.l+'</button>'});
+       h+='</div></div>';
+       h+='<div class="kv" style="text-align:right;margin:-4px 0 6px">'+(st&&st.wait?'<span class="tag t-wait">waiting to send</span>':'')+'<label style="display:inline;margin:0 6px 0 0;font-weight:500">Overtime h <input type="number" min="0" step="0.5" value="'+esc(st&&st.ot?st.ot:'')+'" data-ot="'+esc(s.amc)+'|'+esc(p.id)+'" style="width:90px;min-height:40px;display:inline-block;padding:6px 8px"></label></div>';
+     });
+     if(roster.length)h+='<button class="btn s" data-act="all" data-amc="'+esc(s.amc)+'">Everyone present</button>';
+     if(waiting)h+='<div class="kv"><span class="tag t-wait">Some changes are waiting to be sent</span></div>';
+   }
+   if(s.today&&land){h+='<div class="kv">Landscape visit – use the Landscape tab to record times and checks.</div>'}
+   h+='</div>'});
+ return h}
+function viewIssue(){
+ var t=S.today||{sites:[]},I=S.issue;var sites=(t.sites||[]);
+ var h='<div class="card"><h2>Report an issue</h2><p class="muted">Work even without the office connection. The report is sent as soon as the phone can reach the office.</p>';
+ h+='<label for="isite">Site</label><select id="isite"><option value="">Choose a site…</option>'+sites.map(function(s){return'<option value="'+esc(s.amc)+'"'+(String(I.site)===String(s.amc)?' selected':'')+'>'+esc(s.client)+(s.unit?' – '+esc(s.unit):'')+'</option>'}).join('')+'</select>';
+ h+='<label for="icat">Type</label><select id="icat">'+CATS.map(function(c){return'<option'+(c===I.cat?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select>';
+ h+='<label>How urgent?</label><div class="chips">'+PRIO.map(function(p){return'<button class="choice'+(p===I.prio?' on':'')+'" data-act="prio" data-p="'+p+'">'+p+'</button>'}).join('')+'</div>';
+ h+='<label for="idesc">What is the problem?</label><textarea id="idesc" placeholder="For example: pump 2 is making a loud noise; tile loose at the shallow end"></textarea>';
+ h+='<label>Photos</label><input type="file" accept="image/*" capture="environment" multiple data-file="photo">';
+ h+='<label>Voice note (optional)</label><input type="file" accept="audio/*" capture data-file="voice">';
+ var ph=I.files.filter(function(f){return f.kind==='photo'}).length,vn=I.files.filter(function(f){return f.kind==='voice'}).length;
+ h+='<div class="kv">'+ph+' photo(s) and '+vn+' voice note(s) ready</div>';
+ h+='<button class="btn" data-act="sendissue">Send issue</button></div>';
+ h+='<h2 style="font-size:18px;margin:14px 4px">Recent issues</h2>';
+ var mine=S.queue.filter(function(op){return op.type==='issue'}).map(function(op){return{desc:op.payload.desc,prio:op.payload.priority,status:'Waiting to send',recv:op.payload.date,wait:true}});
+ var srv=(t.issues||[]).slice().reverse().map(function(i){return{desc:i.desc,prio:i.prio,status:i.status,recv:i.recv,wait:false}});
+ var all=mine.concat(srv);
+ if(!all.length)h+='<div class="empty">No issues yet.</div>';
+ all.slice(0,30).forEach(function(i){h+='<div class="card"><b>'+esc(i.desc)+'</b><div class="kv">'+esc(i.prio||'')+' · '+esc(fmtDay(i.recv))+'</div><span class="tag '+(i.wait?'t-wait':(i.status==='Open'?'t-warn':'t-ok'))+'">'+esc(i.status)+'</span></div>'});
+ return h}
+function viewLand(){
+ var t=S.today||{sites:[]};var land=(t.sites||[]).filter(function(s){return /Landscape/i.test(s.service||'')});
+ if(!land.length)return'<div class="empty"><b>No landscape sites</b>Landscape sites for your team will appear here.</div>';
+ var ef=effective();
+ return land.map(function(s){var a=String(s.amc),r=ef.ls[a+'|'+todayIso()]||{};
+   return'<div class="card"><h2>'+esc(s.client)+(s.unit?' – '+esc(s.unit):'')+'</h2><div class="kv">'+esc(s.area||'')+'</div>'+
+   '<div class="kv">Start: <b>'+esc(r.tin||'—')+'</b> · Finish: <b>'+esc(r.tout||'—')+'</b> · Client signed: <b>'+(r.sig?'yes':'no')+'</b></div>'+
+   (r.wait?'<span class="tag t-wait">waiting to send</span>':'')+
+   '<div class="chips" style="margin:10px 0"><button class="sb p" data-act="log" data-amc="'+esc(a)+'" data-action="in">▶ Start</button><button class="sb a" data-act="log" data-amc="'+esc(a)+'" data-action="out">■ Finish</button><button class="sb l" data-act="log" data-amc="'+esc(a)+'" data-action="sig">✍ Client signed</button></div>'+
+   '<label class="check"><input type="checkbox" id="irr'+esc(a)+'"> Irrigation pump checked</label>'+
+   '<label class="check"><input type="checkbox" id="flt'+esc(a)+'"> Filter strainer cleaned</label>'+
+   '<label class="check"><input type="checkbox" id="lk'+esc(a)+'"> Leak found</label>'+
+   '<input id="rm'+esc(a)+'" placeholder="Remarks (optional)" value="'+esc(r.remarks||'')+'">'+
+   '<button class="btn s" data-act="log" data-amc="'+esc(a)+'" data-action="save">Save remarks and checks</button></div>'}).join('')}
+function viewAlerts(){
+ var list=S.alerts||[];
+ var h='<div class="kv">'+(S.online?'Up to date with the office.':'Showing the alerts from your last connection.')+'</div>';
+ if(!list.length)return h+'<div class="empty"><b>No alerts</b>New enquiries, jobs and issues from the office appear here.</div>';
+ list.forEach(function(x){h+='<div class="card"><span class="tag t-wait">'+esc(x.kind)+'</span><div style="font-size:17px;margin-top:4px">'+esc(x.title)+'</div><div class="kv">'+esc(String(x.t||'').replace('T',' ').slice(0,16))+'</div></div>'});
+ return h}
+function viewSettings(){
+ var q=S.queue;
+ var h='<div class="card"><h2>Office computer</h2><label for="sserv">Address</label><input id="sserv" value="'+esc(S.server)+'" placeholder="for example 192.168.0.47:47615" autocapitalize="off"><button class="btn s" data-act="saveserv">Save address</button></div>';
+ h+='<div class="card"><h2>Entries on this phone</h2>';
+ h+='<div class="kv">'+q.length+' waiting to send · last sent: <b>'+esc(fmtTime(S.lastSync))+'</b></div>';
+ if(!q.length)h+='<div class="muted" style="margin-top:6px">Everything has been sent.</div>';
+ q.forEach(function(op){var what=op.type==='att'?'Attendance':op.type==='issue'?'Issue: '+op.payload.desc:op.type==='ls'?'Landscape: '+op.payload.action:op.type;
+   h+='<div class="row"><div class="who"><b>'+esc(what.length>60?what.slice(0,60)+'…':what)+'</b><span class="muted">'+esc(fmtTime(op.made))+(op.error?' · '+esc(op.error):'')+'</span></div><button class="sb o" data-act="dropop" data-id="'+esc(op.id)+'">Remove</button></div>'});
+ h+='<button class="btn" data-act="sync">Send now</button></div>';
+ h+='<div class="card"><h2>Account</h2><div class="kv">Signed in as <b>'+esc(localStorage.getItem(KEY.user)||'')+'</b></div><button class="btn s" data-act="signout">Sign out of this phone</button>'+(q.length?'<div class="kv" style="margin-top:8px">Entries waiting on this phone will stay saved until they are sent.</div>':'')+'</div>';
+ return h}
+
+var TABS={today:['Today',viewToday],issue:['Report an issue',viewIssue],land:['Landscape visits',viewLand],alerts:['Alerts',viewAlerts],settings:['Settings',viewSettings]};
+function render(){
+ if(!S.token){$('ttl').textContent='Redeck Staff';$('sub').textContent='Sign in';var c0=document.querySelector('header .chip');if(c0)c0.outerHTML=connChip();$('main').innerHTML=banner()+viewLogin();$('tabs').style.display='none';return}
+ $('tabs').style.display='flex';
+ var tab=TABS[S.tab]||TABS.today;
+ $('ttl').textContent=tab[0];
+ $('sub').textContent=(S.today?(S.today.team||''):'')+(S.today?' · '+fmtDay(S.today.date):'');
+ var ch=document.querySelector('header .chip');if(ch)ch.outerHTML=connChip();
+ var btns=document.querySelectorAll('#tabs button');
+ for(var i=0;i<btns.length;i++){var on=btns[i].getAttribute('data-tab')===S.tab;btns[i].className=on?'on':'';
+   if(btns[i].getAttribute('data-tab')==='issue'){btns[i].querySelector('.ic').textContent='🛠'}}
+ var focusId=document.activeElement&&document.activeElement.id;var pos=null;
+ var keep={};['idesc','rm','lserv','lmail','lpw','sserv'].forEach(function(id){var el=$(id);if(el)keep[id]=el.value});
+ $('main').innerHTML=banner()+tab[1]();
+ Object.keys(keep).forEach(function(id){var el=$(id);if(el&&keep[id]!=='')el.value=keep[id]});
+ if(focusId&&$(focusId)&&$(focusId).focus)try{$(focusId).focus()}catch(e){}
+}
+
+/* ---------- events (one listener, so every button works) ---------- */
+document.addEventListener('click',function(ev){
+ var t=ev.target.closest?ev.target.closest('[data-act],[data-tab]'):null;if(!t)return;
+ if(t.hasAttribute('data-tab')){S.tab=t.getAttribute('data-tab');S.err='';render();window.scrollTo(0,0);return}
+ var a=t.getAttribute('data-act');
+ if(a==='sync'){syncNow()}
+ else if(a==='login'){signIn(($('lmail')||{}).value.trim(),($('lpw')||{}).value);
+   var srv=normServer(($('lserv')||{}).value);if(srv){S.server=srv;lsSet(KEY.srv,srv)}}
+ else if(a==='st'){setStatus(t.getAttribute('data-amc'),t.getAttribute('data-emp'),t.getAttribute('data-st'))}
+ else if(a==='all'){markAll(t.getAttribute('data-amc'))}
+ else if(a==='prio'){S.issue.prio=t.getAttribute('data-p');render()}
+ else if(a==='sendissue'){var sel=$('isite');if(sel)S.issue.site=sel.value;var ct=$('icat');if(ct)S.issue.cat=ct.value;submitIssue()}
+ else if(a==='log'){logLand(t.getAttribute('data-amc'),t.getAttribute('data-action'))}
+ else if(a==='saveserv'){var v=normServer(($('sserv')||{}).value);if(!v){say('Type the office computer address','bad');return}S.server=v;lsSet(KEY.srv,v);say('Address saved','ok');syncSoon();render()}
+ else if(a==='dropop'){var id=t.getAttribute('data-id');if(!confirm('Remove this entry? It will not be sent to the office.'))return;S.queue=S.queue.filter(function(op){return op.id!==id});saveQueue();render()}
+ else if(a==='signout'){if(S.queue.length&&!confirm('You have entries that are not sent yet. They will stay saved on this phone. Sign out anyway?'))return;signOut(false)}
+});
+document.addEventListener('change',function(ev){
+ var el=ev.target;
+ if(el.hasAttribute&&el.hasAttribute('data-ot')){var parts=el.getAttribute('data-ot').split('|');setOt(parts[0],parts[1],el.value)}
+ else if(el.hasAttribute&&el.hasAttribute('data-file')){
+   if(el.getAttribute('data-file')==='photo')addFiles(el.files,'photo',S.issue.files);
+   else addFiles(el.files,'voice',S.issue.files);
+   el.value=''}
+ else if(el.id==='isite'){S.issue.site=el.value}
+ else if(el.id==='icat'){S.issue.cat=el.value}
+});
+window.addEventListener('online',function(){setOnline(true);syncNow()});
+window.addEventListener('offline',function(){setOnline(false)});
+setInterval(function(){if(S.token&&pendingCount()&&!S.syncing)syncNow()},30000);
+setInterval(function(){if(S.token&&!S.syncing&&S.online)syncNow()},120000);
+
+/* ---------- start ---------- */
+S.server=lsGet(KEY.srv,'')||'';S.token=lsGet(KEY.tok,'')||'';S.queue=lsGet(KEY.queue,[])||[];
+var cached=lsGet(KEY.today,null);if(cached&&cached.j){S.today=cached.j;S.todayAt=cached.at||''}
+S.alerts=lsGet(KEY.alerts,[])||[];S.lastSync=lsGet(KEY.last,'')||'';
+if(!S.server&&location.protocol.indexOf('http')===0&&location.hostname){S.server=''}
+IDB.open().catch(function(){}).then(function(){
+ render();
+ if(S.token){
+   if(!S.today||S.todayAt&&(Date.now()-new Date(S.todayAt).getTime()>3600000))loadToday().catch(function(){});
+   if(navigator.onLine!==false)syncNow();
+ }
+});
+window.__redeck={S:S,enqueue:enqueue,syncNow:syncNow,effective:effective,setStatus:setStatus,logLand:logLand,submitIssue:submitIssue,signIn:signIn,signOut:signOut,render:render,IDB:IDB};
+})();
+</script>
+</body>
+</html>
