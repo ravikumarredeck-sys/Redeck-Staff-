@@ -18,7 +18,10 @@ jobs:
           java-version: '17'
 
       - name: Set up the Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+          log-accepted-android-sdk-licenses: false
 
       - name: Set up Gradle 8.5
         uses: gradle/actions/setup-gradle@v3
@@ -26,10 +29,11 @@ jobs:
           gradle-version: '8.5'
 
       - name: Build the debug APK
+        working-directory: RedeckStaff
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Save the APK
         uses: actions/upload-artifact@v4
         with:
           name: RedeckStaff-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: RedeckStaff/app/build/outputs/apk/debug/app-debug.apk
